@@ -1,0 +1,29 @@
+{
+	"schemaVersion": 1,
+	"id": "mcos_blacklist",
+	"version": "${version}",
+	"name": "MCOS Blacklist",
+	"description": "Stops you from joining servers on the MC OS blacklist (predatory servers, like illegal gambling ones).",
+	"authors": ["Kinggregv2"],
+	"contact": {
+		"sources": "https://github.com/MCOperatingSystem/mcos-blacklist"
+	},
+	"license": "GPL-3.0-or-later",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["net.kinggregv.blacklist.BlacklistClient"],
+		"modmenu": ["net.kinggregv.blacklist.compat.ModMenuIntegration"]
+	},
+	"mixins": [
+		{"config": "mcos_blacklist.mixins.json", "environment": "client"}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "${minecraft}",
+		"java": ">=${java}",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"modmenu": "*"
+	}
+}

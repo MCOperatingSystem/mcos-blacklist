@@ -1,0 +1,11 @@
+{
+	"mcos_blacklist.title": "MCOS Blacklist",
+	"mcos_blacklist.blocked": "MC OS blocked this server",
+	"mcos_blacklist.noReason": "It's on the MC OS blacklist.",
+	"mcos_blacklist.count": "Servers on the blacklist: %s",
+	"mcos_blacklist.updated": "Last updated: %s",
+	"mcos_blacklist.never": "not yet (using the list built into the mod)",
+	"mcos_blacklist.update": "Update now",
+	"mcos_blacklist.updating": "Updating...",
+	"mcos_blacklist.explain": "Servers on this list are predatory (for example illegal gambling for real money), so Minecraft won't join them. The list comes from github.com/MCOperatingSystem/mcos-blacklist."
+}
