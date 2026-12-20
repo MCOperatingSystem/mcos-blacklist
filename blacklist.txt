@@ -1,0 +1,6 @@
+# MCOS Blacklist: servers the MCOS Blacklist mod refuses to join.
+# One server per line: an address (also blocks its subdomains) or an IP, then optionally # and the reason.
+# Examples:
+#   gamblingserver.example        # illegal gambling for real money
+#   203.0.113.7                   # same network as gamblingserver.example
+# Players get changes within a few hours of a merge to main; no new release is needed.

@@ -1,0 +1,9 @@
+{
+	"required": true,
+	"package": "net.kinggregv.blacklist.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": ["ServerNameResolverMixin"],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
