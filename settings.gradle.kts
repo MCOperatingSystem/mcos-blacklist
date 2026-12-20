@@ -3,7 +3,8 @@ pluginManagement {
         maven("https://maven.fabricmc.net/") { name = "Fabric" }
         maven("https://maven.kikugie.dev/releases") { name = "KikuGie Releases" }
         maven("https://maven.kikugie.dev/snapshots") { name = "KikuGie Snapshots" }
-        mavenCentral()
+        // Google's copy of Maven Central instead of Maven Central, which answers 429 when several builds run at once
+        maven("https://maven-central.storage-download.googleapis.com/maven2/") { name = "Maven Central (Google mirror)" }
         gradlePluginPortal()
     }
 }

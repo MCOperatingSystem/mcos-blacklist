@@ -27,6 +27,14 @@ loom {
     }
 }
 
+// Maven Central answers 429 when several builds run at once, and Gradle then fails instead of
+// trying another repository: every Maven Central repository (Loom adds its own) uses Google's copy.
+repositories.configureEach {
+    if (this is MavenArtifactRepository && url.toString().startsWith("https://repo.maven.apache.org")) {
+        setUrl("https://maven-central.storage-download.googleapis.com/maven2/")
+    }
+}
+
 repositories {
     exclusiveContent {
         forRepository { maven("https://api.modrinth.com/maven") { name = "Modrinth" } }
