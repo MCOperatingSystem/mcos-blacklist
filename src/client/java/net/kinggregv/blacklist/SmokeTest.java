@@ -48,6 +48,11 @@ final class SmokeTest {
 		if (r.resolveAddress(ServerAddress.parseString("localhost")).isPresent()) return "listed IP resolved";
 		if (!"gambling".equals(Blacklist.reason("BAD.example:25565"))) return "reason/port/case handling wrong";
 		if (Blacklist.reason("notbad.example") != null) return "unrelated address matched";
+		Blacklist.setForTest(Blacklist.parse("127.0.0.1:25599 # one port\nshared.example:25570\n"));
+		if (r.resolveAddress(ServerAddress.parseString("localhost:25599")).isPresent()) return "listed IP:port resolved";
+		if (r.resolveAddress(ServerAddress.parseString("localhost:25565")).isEmpty()) return "other port of a listed IP:port was refused";
+		if (Blacklist.reason("play.shared.example:25570") == null) return "host:port entry missed its subdomain";
+		if (Blacklist.reason("shared.example:25565") != null) return "host:port entry blocked another port";
 		return null;
 	}
 }
