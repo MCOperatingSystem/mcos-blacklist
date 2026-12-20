@@ -21,7 +21,7 @@ import java.util.Optional;
 abstract class ServerNameResolverMixin {
 	@Inject(method = "resolveAddress", at = @At("HEAD"), cancellable = true)
 	private void mcosBlacklist$byName(ServerAddress address, CallbackInfoReturnable<Optional<ResolvedServerAddress>> cir) {
-		String reason = Blacklist.reason(address.getHost());
+		String reason = Blacklist.reason(address.getHost(), address.getPort());
 		if (reason != null) {
 			BlacklistClient.refused(address.getHost(), reason);
 			cir.setReturnValue(Optional.empty());
@@ -32,8 +32,9 @@ abstract class ServerNameResolverMixin {
 	private void mcosBlacklist$byIp(ServerAddress address, CallbackInfoReturnable<Optional<ResolvedServerAddress>> cir) {
 		Optional<ResolvedServerAddress> resolved = cir.getReturnValue();
 		if (resolved == null || resolved.isEmpty()) return;
-		String reason = Blacklist.reason(resolved.get().getHostIp());
-		if (reason == null) reason = Blacklist.reason(resolved.get().getHostName());
+		int port = resolved.get().getPort();
+		String reason = Blacklist.reason(resolved.get().getHostIp(), port);
+		if (reason == null) reason = Blacklist.reason(resolved.get().getHostName(), port);
 		if (reason != null) {
 			BlacklistClient.refused(address.getHost(), reason);
 			cir.setReturnValue(Optional.empty());

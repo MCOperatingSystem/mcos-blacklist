@@ -20,7 +20,7 @@ import java.util.concurrent.CompletableFuture;
 /**
  * The list of blocked servers: blacklist.txt on the repo's main branch, saved in
  * config/mcos-blacklist.txt so it works offline, with the copy built into the jar as the fallback.
- * Format: one address or IP per line, optionally followed by "# reason".
+ * Format: one address or IP per line, optionally with :port, optionally followed by "# reason".
  */
 public final class Blacklist {
 	public static final String URL = "https://raw.githubusercontent.com/MCOperatingSystem/mcos-blacklist/main/blacklist.txt";
@@ -92,36 +92,73 @@ public final class Blacklist {
 			int hash = line.indexOf('#');
 			String entry = (hash >= 0 ? line.substring(0, hash) : line).strip();
 			String reason = hash >= 0 ? line.substring(hash + 1).strip() : "";
-			String key = normalize(entry);
-			if (!key.isEmpty()) map.put(key, reason);
+			if (entry.isEmpty()) continue;
+			Address a = split(entry);
+			if (!a.host().isEmpty()) map.put(a.key(), reason);
 		}
 		return map;
 	}
 
-	/** Lower case, no port, no trailing dot, no "*." (subdomains are always included). */
-	static String normalize(String host) {
-		String h = host.strip().toLowerCase(Locale.ROOT);
+	/** Lower case host, no trailing dot, no "*." (subdomains are always included), and the port or -1. */
+	record Address(String host, int port) {
+		String key() {
+			return port < 0 ? host : host + ":" + port;
+		}
+	}
+
+	static Address split(String address) {
+		String h = address.strip().toLowerCase(Locale.ROOT);
+		int port = -1;
 		if (h.startsWith("*.")) h = h.substring(2);
-		if (h.startsWith("[") && h.contains("]")) {
-			h = h.substring(1, h.indexOf(']'));
-		} else if (h.indexOf(':') == h.lastIndexOf(':') && h.contains(":")) {
+		if (h.startsWith("[") && h.contains("]")) { // [IPv6]:port
+			int end = h.indexOf(']');
+			port = portOf(h.substring(end + 1));
+			h = h.substring(1, end);
+		} else if (h.indexOf(':') >= 0 && h.indexOf(':') == h.lastIndexOf(':')) { // host:port (a bare IPv6 has several colons)
+			port = portOf(h.substring(h.indexOf(':')));
 			h = h.substring(0, h.indexOf(':'));
 		}
 		while (h.endsWith(".")) h = h.substring(0, h.length() - 1);
-		return h;
+		return new Address(h, port);
 	}
 
-	/** The reason (possibly empty) when the address, an address it's under, or the IP is listed; null when allowed. */
-	public static String reason(String hostOrIp) {
+	private static int portOf(String colonPort) {
+		if (!colonPort.startsWith(":")) return -1;
+		try {
+			int port = Integer.parseInt(colonPort.substring(1).strip());
+			return port > 0 && port <= 65535 ? port : -1;
+		} catch (NumberFormatException e) {
+			return -1;
+		}
+	}
+
+	/** For an address typed as "host" or "host:port". */
+	public static String reason(String address) {
+		if (address == null) return null;
+		Address a = split(address);
+		return reason(a.host(), a.port());
+	}
+
+	/**
+	 * The reason (possibly empty) when this server is listed, null when it's allowed. An entry
+	 * without a port blocks every port of that address and of the addresses under it; an entry
+	 * with a port blocks only that port (many servers share one IP at hosting companies).
+	 */
+	public static String reason(String hostOrIp, int port) {
 		if (hostOrIp == null) return null;
 		if (Duration.between(lastTry, Instant.now()).compareTo(REFRESH) > 0) update();
 		Map<String, String> map = entries;
-		String h = normalize(hostOrIp);
+		String h = split(hostOrIp).host();
+		boolean ip = !h.isEmpty() && (Character.isDigit(h.charAt(h.length() - 1)) || h.contains(":"));
 		while (!h.isEmpty()) {
+			if (port > 0) {
+				String r = map.get(h + ":" + port);
+				if (r != null) return r;
+			}
 			String r = map.get(h);
 			if (r != null) return r;
 			int dot = h.indexOf('.');
-			if (dot < 0 || Character.isDigit(h.charAt(h.length() - 1))) break; // IPs only match whole
+			if (dot < 0 || ip) break; // IPs only match whole
 			h = h.substring(dot + 1);
 		}
 		return null;

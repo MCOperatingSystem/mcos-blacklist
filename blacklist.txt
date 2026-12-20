@@ -1,6 +1,56 @@
 # MCOS Blacklist: servers the MCOS Blacklist mod refuses to join.
 # One server per line: an address (also blocks its subdomains) or an IP, then optionally # and the reason.
-# Examples:
-#   gamblingserver.example        # illegal gambling for real money
-#   203.0.113.7                   # same network as gamblingserver.example
+# With :port only that port is blocked (other servers on the same IP still work); without, every port.
 # Players get changes within a few hours of a merge to main; no new release is needed.
+cosmicsky.net
+cosmicpvp.com
+minecadia.com
+sugarsmp.com
+play.manacube.com
+hub.mc-complex.com
+ip.opblocks.com
+vipermc.com
+palace.network
+mudrats.minehut.gg
+mc.cristalix.gg
+play.minefront.net
+cu.cloudygaming.net
+play.moss-n-moon.me
+play.projectazoth.net
+play.8bitmc.uk
+game01.eternyx.cz:8005
+149.56.113.236:25593
+rainbase.apexmc.co
+64.87.39.197:25648
+51.222.208.92:25569
+apathesia.ddns.net:29974
+play.novamc.org
+104.243.37.219
+blockgame.lol
+theelitecity.mcserv.me
+veyrosmp.my.pebble.host
+play.windhallow.com
+play.aurixmc.net
+vaultraider.com
+slimefall.mcserver.us
+play.hamstergames.eu
+mc.playobscuros.com
+play.falloutmc.net
+play.twdcx.com
+deboxx.minehut.gg
+gamesmc.de
+cadia.co
+168.222.251.98:3463
+argenmc.online:3924
+craftedeu.net
+51.195.34.102
+mc.vastworld.net
+piratelifestealsmp.aternos.me
+167.114.158.141:23894
+152.168.146.141
+landcraft.pvp.host
+mc.tulipsurvival.com
+unstableoce.xyz
+play.vaelor.net
+pixeldungeons.net
+23.230.3.162:25572
